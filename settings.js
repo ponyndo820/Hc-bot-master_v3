@@ -1,6 +1,6 @@
 import fs from 'fs';
 import chalk from 'chalk';
-import { fileURLTOPath } from 'url';
+import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 
