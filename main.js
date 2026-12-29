@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 
-const__dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function main() {
   let argv = [path.join(__dirname, 'index.js'), ...process.argv.slice(2)];
