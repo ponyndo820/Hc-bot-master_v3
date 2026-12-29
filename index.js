@@ -74,5 +74,44 @@ function displaySystemInfo() {
     console.log(chalk.red.bold('╚' + '═'.repeat(30)));
 }
 
+async function startHcbot() {
+  const dbConnector = dataBase(settings.tempatDB || 'database.json');
+  const { state, saveCreds } = await useMultiFileAuthState(process.env.SESSION_DIR || 'Heart_candy');
+  const { version } = await fetchLatestBaileysVersion();
+  try {
+    const loadData = await dbConnector.read();
+    if (!loadData || Object.keys(loadData).length === 0) {
+      global.db = {
+        hit: {},
+        set: {},
+        cmd: {},
+        game: {},
+        sewa: [],
+        store: {},
+        users: {},
+        groups: {},
+        premium: [],
+        database: {},
+        ...(loadData || {}),
+      };
+      await dbConnector.write(global.db);
+    } else {
+      global.db = loadData;
+    }
+    global.loadMessage = function (remotejid, id) {
+      const messages = store.messages?.[remotejid]?.array;
+      if (!messages) return null;
+      return messages.find(msg => msg?.key?.id === id) || null;
+    };
+    if (!global._dbInterval) {
+      global._dbInterval = setInterval(async () => {
+        if (global.db) await dbConnector.write(global.db);
+      }, 30*1000);
+    }
+  } catch (e) {
+    console.log(e);
+    process.exit(1);
+  }
+}
 
 displaySystemInfo();
