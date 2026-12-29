@@ -28,3 +28,5 @@ const settings = {
     'setgemini', 'setapikeygemini', 'tebakbom', 'totalfitur', 'fitur', 'afk', 'fisht'
   ],
 }
+
+export default settings;
