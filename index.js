@@ -8,7 +8,7 @@ import qrcode from 'qrcode-terminal';
 import { assertInstalled } from './lib/function.js'
 import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason, downloadMediaMessage } from '@whiskeysockets/baileys';
 
-import settings from './settings.js'
+import settings from './settings.js';
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const question = (text) => new Promise((resolve) => rl.question(text, resolve));
