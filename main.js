@@ -3,11 +3,11 @@ import chalk from 'chalk';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const__dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function main() {
-  let tiwl = [path.join(__dirname, 'index.js'), ...process.tiwl.slice(2)];
-  let p = spawn(process.tiwl[0], tiwl, {
+  let argv = [path.join(__dirname, 'index.js'), ...process.argv.slice(2)];
+  let p = spawn(process.argv[0], argv, {
     stdio: ['inherit','inherit','inherit']
   });
   p.on('exit', code => {
