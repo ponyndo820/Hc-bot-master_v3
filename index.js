@@ -77,7 +77,7 @@ function displaySystemInfo() {
 
 function kunciHeader() {
   if (!process.stdout.isTTY) return displaySystemInfo();
-  const asli = console.console.log;
+  const asli = console.log;
   const baris = [];
   console.log = (...a) => baris.push(...a.join('').split('\n'));
   try { displaySystemInfo(); } finally { console.log = asli; }
@@ -131,33 +131,33 @@ async function startHcbot() {
     console.log(e);
     process.exit(1);
   }
-}
-let BrowsersId = ['Mac OS', 'Chrome', '10.15.7'];
-const sudahPairing = !!state.creds.registered;
-const modeAktif = sudahPairing ? settings.browserMode: 'web';
-if (!sudahPairing) {
-  console.log(chalk.yellow('[SYSTEM] Belum pairing, identitas perangkat: web'));
-}
-if (modeAktif === 'android') {
-  if (typeof Browsers?.android === 'function') {
-    BrowserId = Browser.android('13');
-    console.log(chalk.green('[VO] Identitas perangkat: Android companion (eksperimental)'));
-  } else {
-    console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys#7.0.0-rc14'));
-    
+  
+  let BrowsersId = ['Mac OS', 'Chrome', '10.15.7'];
+  const sudahPairing = !!state.creds.registered;
+  const modeAktif = sudahPairing ? settings.browserMode: 'web';
+  if (!sudahPairing) {
+    console.log(chalk.yellow('[SYSTEM] Belum pairing, identitas perangkat: web'));
   }
+  if (modeAktif === 'android') {
+    if (typeof Browsers?.android === 'function') {
+      BrowserId = Browser.android('13');
+      console.log(chalk.green('[VO] Identitas perangkat: Android companion (eksperimental)'));
+    } else {
+      console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys#7.0.0-rc14'));
+    }
+  }
+  const hcOptions = {
+    version,
+    logger: pino({ level: 'silent' }),
+    printORInTerminal: !settings.pairing_code,
+    auth: {
+      creds: state.creds,
+      keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+    },
+    browser: BrowserId,
+    generateHighQualityLinkPreview: true
+  };
 }
-const hcOptions = {
-  version,
-  logger: pino({ level: 'silent' }),
-  printORInTerminal: !settings.pairing_code,
-  auth: {
-    creds: state.creds,
-    keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
-  },
-  browser: BrowserId,
-  generateHighQualityLinkPreview: true
-};
 
 displaySystemInfo();
 startHcbot();
