@@ -24,3 +24,6 @@ function displaySystemInfo() {
     └──────────────────────────────────────────────────┘
     `));
 }
+
+
+displaySystemInfo();
