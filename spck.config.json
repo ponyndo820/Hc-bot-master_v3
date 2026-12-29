@@ -1,0 +1,8 @@
+{
+  "run": {
+    "type": "task",
+    "file": "",
+    "ignoreCurrent": false,
+    "task": "npm/start"
+  }
+}
