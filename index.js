@@ -10,7 +10,7 @@ import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCac
 
 
 function displaySystemInfo() {
-  assertInstalled(process.platform === 'win32' ? 'where ffmpeng' : 'command -v ffmpeng', 'FFmpeg', 0);
+  assertInstalled(process.platform === 'win32' ? 'where ffmpeg' : 'command -v ffmpeg', 'FFmpeg', 1);
   
   console.log(chalk.red.bold(`
     ██╗  ██╗ ██████╗          ██████╗  ██████╗ ████████╗
