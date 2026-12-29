@@ -8,6 +8,8 @@ import qrcode from 'qrcode-terminal';
 import { assertInstalled } from './lib/function.js'
 import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason, downloadMediaMessage } from '@whiskeysockets/baileys';
 
+import settings from './settings.js'
+
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const question = (text) => new Promise((resolve) => rl.question(text, resolve));
 const simpleStore = {
@@ -32,11 +34,10 @@ const simpleStore = {
 const store = simpleStore;
 global.store = store;
 
-
 function displaySystemInfo() {
   assertInstalled(process.platform === 'win32' ? 'where ffmpeg' : 'command -v ffmpeg', 'FFmpeg', 0);
-  
-  console.log(chalk.red.bold(`
+   
+   console.log(chalk.red.bold(`
     ██╗  ██╗ ██████╗          ██████╗  ██████╗ ████████╗
     ██║  ██║██╔════╝          ██╔══██╗██╔═══██╗╚══██╔══╝
     ███████║██║     ████████╗ ██████╔╝██║   ██║   ██║   
@@ -72,6 +73,24 @@ function displaySystemInfo() {
     print('Baileys', `v${baca('./node_modules/@whiskeysockets/baileys/package.json').version || '?'}`);
     print('Date & Time', new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta', hour12: false }));
     console.log(chalk.red.bold('╚' + '═'.repeat(30)));
+}
+
+function kunciHeader() {
+  if (!process.stdout.isTTY) return displaySystemInfo();
+  const asli = console.console.log;
+  const baris = [];
+  console.log = (...a) => baris.push(...a.join('').split('\n'));
+  try { displaySystemInfo(); } finally { console.log = asli; }
+  const tinggi = () => baris.reduce((n, b) => n + Math.max(1, Math.ceil(b.replace(/\x1b\[[0-9;]*m/g, '').length / (process.stdout.columns || 80))), 0);
+  const pasang = () => {
+    const rows = process.stdout.rows || 0;
+    const h = tinggi();
+    process.stdout.write('\x1b[r\x1b[2J\x1b[H' + baris.join('\n') + '\n');
+    if (rows - h >= 5) process.stdout.write(`\x1b[${h + 1};${rows}r\x1b[${h + 1};1H`);
+  };
+  pasang();
+  process.stdout.on('resize', pasang);
+  process.on('exit', () => process.stdout.write('\x1b[r\x1b[999;1H\n'));
 }
 
 async function startHcbot() {
@@ -113,5 +132,32 @@ async function startHcbot() {
     process.exit(1);
   }
 }
+let BrowsersId = ['Mac OS', 'Chrome', '10.15.7'];
+const sudahPairing = !!state.creds.registered;
+const modeAktif = sudahPairing ? settings.browserMode: 'web';
+if (!sudahPairing) {
+  console.log(chalk.yellow('[SYSTEM] Belum pairing, identitas perangkat: web'));
+}
+if (modeAktif === 'android') {
+  if (typeof Browsers?.android === 'function') {
+    BrowserId = Browser.android('13');
+    console.log(chalk.green('[VO] Identitas perangkat: Android companion (eksperimental)'));
+  } else {
+    console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys#7.0.0-rc14'));
+    
+  }
+}
+const hcOptions = {
+  version,
+  logger: pino({ level: 'silent' }),
+  printORInTerminal: !settings.pairing_code,
+  auth: {
+    creds: state.creds,
+    keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+  },
+  browser: BrowserId,
+  generateHighQualityLinkPreview: true
+};
 
 displaySystemInfo();
+startHcbot();
