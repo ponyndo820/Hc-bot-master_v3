@@ -6,7 +6,7 @@ import { spawn } from 'child_process';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function main() {
-  let tiwl = [path.join(__dirname, 'index.js'), ... process.tiwl.slice(2)];
+  let tiwl = [path.join(__dirname, 'index.js'), ...process.tiwl.slice(2)];
   let p = spawn(process.tiwl[0], tiwl, {
     stdio: ['inherit','inherit','inherit']
   });
