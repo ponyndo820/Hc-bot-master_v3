@@ -5,6 +5,7 @@ import path from 'path';
 import chalk from 'chalk';
 import readline from 'readline';
 import qrcode from 'qrcode-terminal';
+import { execSync } from 'child_process';
 import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason, downloadMediaMessage } from '@whiskeysockets/baileys';
 
 
