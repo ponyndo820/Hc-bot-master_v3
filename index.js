@@ -141,7 +141,7 @@ async function startHcbot() {
   }
   if (modeAktif === 'android') {
     if (typeof Browsers?.android === 'function') {
-      BrowserId = Browser.android('13');
+        BrowsersId = Browser.android('13');
       console.log(chalk.green('[VO] Identitas perangkat: Android companion (eksperimental)'));
     } else {
       console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys#7.0.0-rc14'));
@@ -155,7 +155,7 @@ async function startHcbot() {
       creds: state.creds,
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
     },
-    browser: BrowserId,
+    browser: BrowsersId,
     generateHighQualityLinkPreview: true
   };
 }
