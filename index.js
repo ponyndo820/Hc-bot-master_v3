@@ -5,10 +5,11 @@ import path from 'path';
 import chalk from 'chalk';
 import readline from 'readline';
 import qrcode from 'qrcode-terminal';
-import { assertInstalled } from './lib/function.js'
 import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason, downloadMediaMessage } from '@whiskeysockets/baileys';
 
 import settings from './settings.js';
+import { dataBase, cmdDel, checkStatus} from './src/database.js'
+import { assertInstalled, printMessageLog } from './lib/function.js'
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const question = (text) => new Promise((resolve) => rl.question(text, resolve));

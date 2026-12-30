@@ -1,13 +1,16 @@
 {
   "name": "Hc-bot-master_v3",
-  "version": "0.0.3",
+  "version": "3.0.0",
   "description": "MLP Themed WhatsApp Bot Using Lib Baileys Multi Device",
   "keywords": [
     "multi-device",
     "whatsapp-bot",
     "baileys-md",
     "run-termux",
-    "bot-wa"
+    "bot-wa",
+    "new",
+    "mlp",
+    "bot"
   ],
   "author": "Heart candy",
   "license": "MIT",
