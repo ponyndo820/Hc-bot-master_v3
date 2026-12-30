@@ -96,11 +96,11 @@ class JsonDB {
   }
   read = async () => {
     let data;
-    if (fs.exisSync(this.file)) {
+    if (fs.existsSync(this.file)) {
       try {
         data = JSON.parse(fs.readFileSync(this.file))
       } catch (e) {
-        if (fs.exisSync(this.file + '.bak')) {
+        if (fs.existsSync(this.file + '.bak')) {
           data = JSON.parse(fs.readFileSync(this.file + '.bak'))
           fs.writeFileSync(this.file, JSON.stringify(data, null, 2))
         } else {
