@@ -210,6 +210,7 @@ export {
   cmdAddHit,
   getStatus,
   addExpired,
+  checkStatus,
   getPosition,
   checkExpired,
   getAllExpired,
