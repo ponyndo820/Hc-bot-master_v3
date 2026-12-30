@@ -29,4 +29,6 @@ const settings = {
   ],
 }
 
+settings.number_bot = ""
+
 export default settings;

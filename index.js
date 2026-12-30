@@ -158,6 +158,113 @@ async function startHcbot() {
     browser: BrowsersId,
     generateHighQualityLinkPreview: true
   };
+  const hc = makeWaSocket.default ? makeWaSocket.default(hcOptions) : makeWaSocket(hcOptions);
+  store.bind(hc.ev)
+  bindViewOnce(hc, {
+    download: downloadMediaMessage,
+    enabled: settings.ViewOnceCapture !== false,
+    ttHours: settings.ViewOnceTTLHours || 6,
+  })
+  let nomorPairing = null;
+  if (!hc.authState.creds.registered) {
+    if (settings.pairing_code) {
+      let phoneNumber = process.env.PHONE_NUMBER || settings.number_bot;
+      if (!phoneNumber) {
+        phoneNumber = await question(chalk.magenta('Masukin nomor bot Kamu disini ya sayang (contoh: 628Xxxx):'));
+      }
+      nomorPairing = phoneNumber.replace(/[^0-9]/g, '');
+    } else {
+      console.log(chalk.yellowBright('[SYSTEM] Mode QR Code aktif. silahkan scan QR Code yang muncul di terminal.'));
+    }
+  }
+  hc.ev.on('creds.update', saveCreds);
+  hc.ev.on('connection.update', (update) => {
+   const { connection, lastDisconnect, qr } = update;
+  if (qr && nomorPairing && !hc.authState.creds.registered && !hc._KodeDiminta) {
+    hc._KodeDiminta = true;
+    hc.requestPairingCode(nomorPairing)
+    .then((code) => console.log(chalk.green.bold(`\n|============================|\n[INI CODE PAIRING KAMU SAYANG]: ${code}\n|============================|\n`)))
+        .catch((e) => console.log(chalk.red('[SYSTEM] Gagal meminta kode pairing:'), e.message));
+   }
+   if (qr && !settings.pairing_code){
+     console.log(chalk.yellow('[SYSTEM] Membuat QR Code, silahkan scan...'));
+     qrcode.generate(qr, { small: true });
+   }
+   if (connection === 'close') {
+     const reason = lastDisconnect?.error?.output?.statusCode
+     const hapusSesi = () => fs.rmSync(process.env.SESSION_DIR || './Heart_candy', { recursive: true, force: true })
+     const sambungUlang = () => setTimeout(startHcbot, 2000)
+     if (reason === DisconnectReason.connectionLost || reason === DisconnectReason.timedOut) {
+        console.log(chalk.yellowBright('[SYSTEM] Koneksi Terputus / Waktu Habis, Mencoba Menyambung Kembali...'));
+        sambungUlang();
+      } else if (reason === DisconnectReason.connectionClosed) {
+        console.log(chalk.yellowBright('[SYSTEM] Koneksi terputus, Mencoba menyambungkan kembali...'));
+        sambungUlang();
+      } else if (reason === DisconnectReason.restartRequired) {
+        console.log(chalk.yellowBright('[SYSTEM] Restart Diperlukan...'));
+        startHcbot();
+      } else if (reason === DisconnectReason.badSession) {
+        console.log(chalk.yellowBright('[SYSTEM] Sesi bermasalah, hapus sesi dan pindai lagi...'));
+        hapusSesi()
+        process.exit(1)
+      } else if (reason === DisconnectReason.connectionReplaced) {
+        console.log(chalk.yellowBright('[SYSTEM] Session dipakai di tempat lain, tutup session yang lain dulu...'));
+        process.exit(0)
+      } else if (reason === DisconnectReason.loggedOut) {
+        console.log(chalk.yellowBright('[SYSTEM] Pindai lagi dan jalankan...'));
+        hapusSesi()
+        process.exit(0)
+      } else if (reason === DisconnectReason.forbidden) {
+        console.log(chalk.yellowBright('[SYSTEM] Koneksi gagal, pindai lagi dan jalankan...'));
+        hapusSesi()
+        process.exit(1)
+      } else if (reason === DisconnectReason.multideviceMismatch) {
+        console.log(chalk.yellowBright('[SYSTEM] Pindai lagi...'))
+        hapusSesi()
+        process.exit(0)
+     } else {
+       console.log(chalk.yellowBright(`[SYSTEM] Penyebab pemutusan koneksi Tidak Diketahui : ${reason} | ${connection}, Berusaha untuk Terhubung kembali...`));
+       sambungUlang();
+     }
+   } else if (connection === 'open') {
+     console.log(chalk.green.bold(`[SYSTEM] ${settings.botName} Berhasil Terhubung!`));
+     if (!global._jadibotRestored) {
+     global._jadibotRestored = true;
+     restoreJadibots({ Hc, getDb: () => global.db }).catch(console.log);
+     }
+     global.hcMain = hc;
+     global.dbConnector = dbConnector;
+     initAutoBackup({
+       getHc: () => global.hcMain,
+       getDb: () => global.db,
+       getOwnerJid: () => settings.ownerNumber[0].replace(/[^0-9]/g, '') + '@s.whatsapp.net',
+     });
+     if (!global._resetInterrval) {
+       const resetLimit = async () => {
+         try {
+           const nowMs = Date.now();
+           for (const u of Object.values(global.db?.users || {})) {
+             if (u && typeof u === 'object' && u.premiumUntil && u.premiumUntil <= nowMs) {
+               u.premiumUntil;
+             }
+           }
+           const tz = settings.timezone || 'Asia/Jakarta';
+           const today = new Date(new Date().toLocaleString('en-US', { timeZone: tz })).toDateString();
+           if (!global.db || global.db.lastLimitReset === today) return;
+           const users = global.db.users || {};
+           for (const id of Object.keys(users)) {
+             const u = users[id];
+             if (!u || typeof u !== 'object') continue;
+             if (u.vip) continue;
+             u.limit = u.premium ? settings.limit.premium : settings.limit.free;
+           }
+           global.db.lastLimitReset = today;
+           
+         }
+       }
+     }
+   }
+  }
 }
 
 displaySystemInfo();
